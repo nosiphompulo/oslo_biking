@@ -61,7 +61,9 @@ Weather data came from the Frost API (Norwegian Meteorological Institute), using
 
 Daily mean temperature has a moderate positive relationship with the number of trips (correlation ≈ +0.39). Precipitation has a moderate negative relationship (correlation ≈ –0.32).
 
-The weather effect is stronger on weekends than on weekdays. Rain in particular reduces weekend trips more clearly than weekday trips. This fits with leisure trips being more discretionary than regular commuting trips.
+Weather affects weekends more than weekdays. Rain, in particular, reduces weekend trips more than weekday trips. This fits with leisure trips being more discretionary than regular commuting trips.
+
+![Daily bike trips vs precipitation](trips_vs_prec.png)  ![Daily bike trips vs temperature](trips_vs_temp.png)
 
 ### 6. Do the peaks change on rainy days? 
 
@@ -72,7 +74,8 @@ Yes. On days with more than 1 mm of rain, the main peak hours drop by roughly 25
 
 The classic double-peak shape (morning and evening) is still visible on rainy days, but both peaks are lower. The morning peak is the most sensitive to rain.
 
-### 7. SQL analysis (PostgreSQL)
+![Average hourly trips on dry vs rainy days](hourly_dry_vs_rainy.png)
+### SQL analysis (PostgreSQL) cross-check
 
 I loaded the cleaned trip data and the daily weather summary into PostgreSQL and repeated several of the key questions in SQL:
 
@@ -92,11 +95,12 @@ The SQL results matched the pandas analysis (67,047 trips on dry days and 44,612
 - Weather was taken from a single central station (Blindern) and applied to all trips city-wide.
 
 ## Next steps
-- Rebuild the analysis in SQL (PostgreSQL).
 - Add more months and weather data.
 - Build a model that predicts hourly trips.
 
 ## How to run
-1. Download the data from the link above.
-2. Install the packages: `pip install pandas matplotlib` (pandas 2.x is needed).
-3. Open the notebook in Jupyter and run all cells.
+1. Download the bike data from the link above.
+2. Get a free client ID from the Frost API (link above) and put it where the notebook says `YOUR_CLIENT_ID`.
+3. Install the packages: `pip install pandas matplotlib` (pandas 2.x is needed).
+4. Open the notebook in Jupyter and run all cells.
+5. Run the SQL queries in PostgreSQL.

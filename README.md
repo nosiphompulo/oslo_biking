@@ -1,22 +1,25 @@
 # Oslo City Bike (Bysykkel) Usage Analysis, October 2026
-
-An analysis of 114,348 Oslo City Bike trips to understand when, where, and how people use the service. Built with Python (pandas, matplotlib) in a Jupyter Notebook.
+An analysis of Oslo City Bike trips to understand when, where, and how people use the service, and how weather affects ridership. The project starts with exploratory analysis in Python (pandas, matplotlib), then adds daily weather data and examines demand patterns from an urban mobility perspective. Key questions were also repeated in PostgreSQL to demonstrate SQL skills.
 
 ## Questions
 1. When is the service busiest (hour and weekday)?
 2. Do weekdays and weekends look different?
 3. Which stations are the most popular?
 4. How long is a typical trip?
+5. How does weather (temperature and rain) affect daily ridership?
+6. Do the morning and evening peaks change on rainy days?
 
 ## Data
-- Source: [Oslo City Bike open data](https://oslobysykkel.no/en/open-data)
+- Source for bike data: [Oslo City Bike open data](https://oslobysykkel.no/en/open-data)
 - Licence: https://data.norge.no/nlod/no/2.0#_2_lisens
+- Source for weather data: [Frost API (Norwegian Meteorological Institute)](https://frost.met.no/index.html)
 - Period: 1 October 00:00 to 31 October 23:56, Oslo time
 - Size: 114,348 trips, 13 columns
 - Timestamps were in UTC, so I converted them to Europe/Oslo (clocks changed on 25 October).
 
 ## Process
 The raw weekday totals suggested Friday was the busiest day. October 2026 has five Thursdays, Fridays, and Saturdays but only four of every other day, so I compared average trips per day instead. After the adjustment, weekday use was fairly steady (about 4,014 to 4,478 trips a day, with Wednesday slightly ahead), and the real difference was between weekdays and the weekend.
+Weather data came from the Frost API (Norwegian Meteorological Institute), using the Blindern station (SN18700) in Oslo. I pulled daily mean temperature and daily precipitation for October 2026. The weather data was joined to the trips on date. 31 October had no complete weather records, so those 2,689 trips were dropped. The final analysis uses 111,659 trips from 1–30 October.
 
 ## Cleaning and decisions
 - Timestamps mixed formats (with and without fractional seconds), so I parsed them with `format='ISO8601'`.
@@ -54,11 +57,39 @@ The raw weekday totals suggested Friday was the busiest day. October 2026 has fi
 ### 4. How long is a typical trip?
 - The median is about 8.1 minutes, and the middle half of trips last between 5.5 and 11.9 minutes. The mean is about 10.1.
 
+### 5. How does weather affect ridership? 
+
+Daily mean temperature has a moderate positive relationship with the number of trips (correlation ≈ +0.39). Precipitation has a moderate negative relationship (correlation ≈ –0.32).
+
+The weather effect is stronger on weekends than on weekdays. Rain in particular reduces weekend trips more clearly than weekday trips. This fits with leisure trips being more discretionary than regular commuting trips.
+
+### 6. Do the peaks change on rainy days? 
+
+Yes. On days with more than 1 mm of rain, the main peak hours drop by roughly 25–41%:
+
+- 08:00 falls by about 41%
+- 16:00 falls by about 29%
+
+The classic double-peak shape (morning and evening) is still visible on rainy days, but both peaks are lower. The morning peak is the most sensitive to rain.
+
+### 7. SQL analysis (PostgreSQL)
+
+I loaded the cleaned trip data and the daily weather summary into PostgreSQL and repeated several of the key questions in SQL:
+
+- Total trips and date range
+- Trips per day
+- Average trip duration by hour
+- Top 10 start stations
+- Trips on rainy vs dry days (using a JOIN on date)
+
+The SQL results matched the pandas analysis (67,047 trips on dry days and 44,612 on rainy days). This was a useful check that the findings are consistent across tools.
+
 ## Limitations
 - One month of data, so no seasonal effects.
+- Weekend weather correlations are based on only 8 days.
 - The data shows when people ride, not why.
-- No weather or station availability data.
-- Station locations were not mapped.
+- Station capacity and bike availability were not included.
+- Weather was taken from a single central station (Blindern) and applied to all trips city-wide.
 
 ## Next steps
 - Rebuild the analysis in SQL (PostgreSQL).
